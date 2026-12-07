@@ -10,6 +10,7 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@stats-organization/github-readme-stats-core": "^2.3.1",
     "@types/node": "^20.11.28",
     "qs": "^6.12.0",
     "tsx": "^4.7.1",

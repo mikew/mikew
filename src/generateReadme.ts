@@ -1,3 +1,11 @@
+import { mkdir, writeFile } from 'node:fs/promises'
+
+import {
+  api,
+  pin,
+  topLangs,
+} from '@stats-organization/github-readme-stats-core'
+
 const THEME = 'nord'
 const BORDER_RADIUS = 20
 const USERNAME = 'mikew'
@@ -34,9 +42,9 @@ async function main() {
   ${basicRepoLinkWithCard({ repo: 'gzdoom-launcher' })}
   ${basicRepoLinkWithCard({ repo: 'ss-plex.bundle' })}
 </p>
-
-<!-- ${new Date().valueOf()} -->
   `.trim())
+
+  await writePendingCards()
 }
 
 type AnyObject = Record<string, unknown>
@@ -46,50 +54,73 @@ function basicRepoLinkWithCard(obj: AnyObject) {
 }
 
 function buildCardUrlStats(obj: AnyObject) {
-  return `https://github-readme-stats.vercel.app/api?${objectToQueryString({
+  return queueCard('stats', api, {
     username: USERNAME,
     theme: THEME,
     hide_border: true,
     border_radius: BORDER_RADIUS,
     ...obj,
-  })}`
+  })
 }
 
 function buildCardUrlLanguages(obj: AnyObject) {
-  return `https://github-readme-stats.vercel.app/api/top-langs?${objectToQueryString({
+  return queueCard('top-langs', topLangs, {
     theme: THEME,
     border_radius: BORDER_RADIUS,
     hide_border: true,
     username: USERNAME,
     ...obj,
-  })}`
+  })
 }
 
 function buildCardUrlRepo(obj: AnyObject) {
-  return `https://github-readme-stats.vercel.app/api/pin?${objectToQueryString({
+  return queueCard(`pin-${obj.repo}`, pin, {
     theme: THEME,
     border_radius: BORDER_RADIUS,
     hide_border: true,
     username: USERNAME,
     description_lines_count: 3,
     ...obj,
-  })}`
+  })
 }
 
-function objectToQueryString(obj: AnyObject) {
-  const searchParams = new URLSearchParams()
+const PROFILE_DIR = 'profile'
+const pendingCards: Array<() => Promise<void>> = []
 
-  for (const paramName in obj) {
-    const value = obj[paramName]
+function queueCard(
+  name: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  handler: (query: any) => Promise<{ content?: string; status?: string; error?: unknown }>,
+  options: AnyObject,
+) {
+  const filePath = `${PROFILE_DIR}/${name}.svg`
 
-    if (value == null) {
-      continue
+  pendingCards.push(async () => {
+    const query = Object.fromEntries(
+      Object.entries(options)
+        .filter(([, value]) => value != null)
+        .map(([key, value]) => [key, String(value)]),
+    )
+    const result = await handler(query)
+
+    if (String(result.status).startsWith('error') || !result.content) {
+      throw new Error(
+        `Failed to generate ${name}: ${JSON.stringify(result.error ?? result.status)}`,
+      )
     }
 
-    searchParams.set(paramName, String(value))
-  }
+    await writeFile(filePath, result.content, 'utf8')
+  })
 
-  return searchParams.toString()
+  return `./${filePath}`
+}
+
+async function writePendingCards() {
+  await mkdir(PROFILE_DIR, { recursive: true })
+
+  for (const writeCard of pendingCards) {
+    await writeCard()
+  }
 }
 
 main()
