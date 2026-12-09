@@ -19,8 +19,10 @@ async function main() {
   })} /></a>
   <a href="https://github.com/${USERNAME}?tab=repositories"><img align="center" src=${buildCardUrlLanguages({
     layout: 'compact',
-    size_weight: 0.5,
-    count_weight: 0.5,
+    size_weight: 1,
+    count_weight: 0,
+    exclude_repo:
+      'pancake-engine,ss-plex.bundle,plex-nose-example,plex-updater,ss-raspberry,gitlab-runner,brunch-flask,zen-login,brunch-karma,gko',
   })} /></a>
 </p>
 
