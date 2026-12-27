@@ -9,7 +9,7 @@
         aria-labelledby="descId"
       >
         <title id="titleId">Mike Wyatt&#39;s GitHub Stats, Rank: A+</title>
-        <desc id="descId">Total Stars Earned: 488, Total Commits  : 8096, Total PRs: 2068, Total Issues: 283, Contributed to (last year): 37</desc>
+        <desc id="descId">Total Stars Earned: 488, Total Commits  : 8081, Total PRs: 2068, Total Issues: 283, Contributed to (last year): 37</desc>
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
@@ -73,7 +73,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 10.77740225998857;
+        stroke-dashoffset: 10.817773017724996;
       }
     }
   
